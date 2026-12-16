@@ -184,6 +184,125 @@ class TestTrieStartsWith(unittest.TestCase):
         with self.assertRaises(TypeError):
             trie.starts_with(123)        
 
+class TestTrieDelete(unittest.TestCase):
+
+    def setUp(self):
+        self.trie = Trie()
+
+    def test_delete_existing_word(self):
+        self.trie.insert("car")
+        self.assertTrue(self.trie.delete("car"))
+        self.assertFalse(self.trie.search("car"))
+
+    def test_delete_non_existing_word(self):
+        self.trie.insert("car")
+        self.assertFalse(self.trie.delete("dog"))
+
+    def test_delete_shared_path(self):
+        self.trie.insert("car")
+        self.trie.insert("cat")
+        self.trie.insert("can")
+
+        self.assertTrue(self.trie.delete("car"))
+        self.assertFalse(self.trie.search("car"))
+        self.assertTrue(self.trie.search("cat"))
+        self.assertTrue(self.trie.search("can"))
+        self.assertTrue(self.trie.starts_with("ca"))
+
+    def test_delete_word_that_is_prefix(self):
+        self.trie.insert("car")
+        self.trie.insert("care")
+
+        self.assertTrue(self.trie.delete("car"))
+        self.assertFalse(self.trie.search("car"))
+        self.assertTrue(self.trie.search("care"))
+
+    def test_delete_word_with_prefix(self):
+        self.trie.insert("car")
+        self.trie.insert("care")
+
+        self.assertTrue(self.trie.delete("care"))
+        self.assertTrue(self.trie.search("car"))
+
+    def test_delete_last_word(self):
+        self.trie.insert("car")
+
+        self.assertTrue(self.trie.delete("car"))
+        self.assertFalse(self.trie.starts_with("c"))
+
+    def test_delete_empty_word(self):
+        self.assertFalse(self.trie.delete(""))
+
+    def test_delete_frequency(self):
+     self.trie.insert("car", 5)
+     self.trie.insert("cart", 3)
+
+     self.assertTrue(self.trie.delete("car"))
+
+     node_c = self.trie.root.children.search("c")
+     node_a = node_c.children.search("a")
+     node_r = node_a.children.search("r")
+
+     self.assertEqual(node_r.frequency, 0)
+     self.assertFalse(node_r.is_word)
+     self.assertTrue(self.trie.search("cart"))
+     
+     
+     
+     def test_count_words(self):
+        self.trie.insert("car")
+        self.trie.insert("cat")
+        self.trie.insert("dog")
+
+        self.assertEqual(self.trie.count_words(), 3)
+
+    def test_count_words_empty_trie(self):
+        self.assertEqual(self.trie.count_words(), 0)
+
+    def test_count_nodes(self):
+        self.trie.insert("car")
+        self.trie.insert("cat")
+        self.trie.insert("dog")
+
+        self.assertEqual(self.trie.count_nodes(), 7)
+
+    def test_count_nodes_empty_trie(self):
+        self.assertEqual(self.trie.count_nodes(), 0)
+
+    def test_collect_words(self):
+        self.trie.insert("car", 3)
+        self.trie.insert("cat", 2)
+        self.trie.insert("dog", 5)
+
+        result = self.trie.collect_words()
+
+        self.assertEqual(len(result), 3)
+        self.assertIn(("car", 3), result)
+        self.assertIn(("cat", 2), result)
+        self.assertIn(("dog", 5), result)
+
+    def test_collect_words_empty_trie(self):
+        self.assertEqual(self.trie.collect_words(), [])
+
+    def test_frequency_after_repeated_insert(self):
+        self.trie.insert("hello", 2)
+        self.trie.insert("hello", 3)
+
+        result = self.trie.collect_words()
+
+        self.assertIn(("hello", 5), result)
+
+    def test_count_after_delete(self):
+        self.trie.insert("car")
+        self.trie.insert("cat")
+        self.trie.insert("dog")
+
+        self.trie.delete("car")
+
+        self.assertEqual(self.trie.count_words(), 2)
+     
+     
+     
 
 if __name__ == "__main__":
     unittest.main()
