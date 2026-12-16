@@ -1,10 +1,13 @@
+
 from trie import Trie
 from normalizer import normalize
 from corpus_loader import load_corpus_into_trie
+from autocomplete import Autocomplete
 
 
 def main():
     trie = Trie()
+    autocomplete = Autocomplete(trie)
 
     print("Persian Word Finder")
     print("-------------------")
@@ -12,7 +15,7 @@ def main():
     while True:
         command = input(
             "\nEnter command "
-            "(insert/search/prefix/delete/normalize/load/exit): "
+            "(insert/search/prefix/delete/normalize/load/complete/exit): "
         ).strip().lower()
 
         if command == "exit":
@@ -31,6 +34,26 @@ def main():
 
             except FileNotFoundError:
                 print("File not found!")
+
+            continue
+
+        if command == "complete":
+            prefix = input("Enter prefix: ")
+            k = input("Enter number of suggestions (K): ")
+
+            try:
+                k = int(k)
+            except ValueError:
+                print("K must be an integer!")
+                continue
+
+            results = autocomplete.complete(prefix, k)
+
+            if not results:
+                print("No suggestions found.")
+            else:
+                for word, frequency in results:
+                    print(f"{word} - Frequency: {frequency}")
 
             continue
 
