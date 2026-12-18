@@ -1,4 +1,4 @@
-﻿# 🇮🇷 Persian Word Finder
+﻿#  Persian Word Finder
 
 ### واژه‌یاب فارسی با قابلیت تکمیل خودکار و پیشنهاد اصلاح املایی
 
@@ -473,7 +473,7 @@ OK
 ---
 
 <p align="center">
-  <b>🇮🇷 Persian Word Finder</b>
+  <b> Persian Word Finder</b>
   <br>
   Data Structures and Algorithms Project
   <br>
