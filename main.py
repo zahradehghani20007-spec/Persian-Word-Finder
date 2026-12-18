@@ -3,11 +3,13 @@ from trie import Trie
 from normalizer import normalize
 from corpus_loader import load_corpus_into_trie
 from autocomplete import Autocomplete
+from spell_suggest import SpellSuggester
 
 
 def main():
     trie = Trie()
     autocomplete = Autocomplete(trie)
+    suggester = SpellSuggester(trie)
 
     print("Persian Word Finder")
     print("-------------------")
@@ -15,7 +17,7 @@ def main():
     while True:
         command = input(
             "\nEnter command "
-            "(insert/search/prefix/delete/normalize/load/complete/exit): "
+            "(insert/search/prefix/delete/normalize/load/complete/suggest/exit): "
         ).strip().lower()
 
         if command == "exit":
@@ -54,6 +56,18 @@ def main():
             else:
                 for word, frequency in results:
                     print(f"{word} - Frequency: {frequency}")
+
+            continue
+
+        if command == "suggest":
+            word = input("Enter your word: ")
+            results = suggester.suggest(word)
+
+            if not results:
+                print("No suggestions found.")
+            else:
+                for candidate, frequency in results:
+                    print(f"{candidate} - Frequency: {frequency}")
 
             continue
 
