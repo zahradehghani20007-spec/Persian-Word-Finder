@@ -1,5 +1,6 @@
 
 import unittest
+
 from trie import Trie, TrieNode
 from linked_list import SortedLinkedList
 
@@ -38,14 +39,12 @@ class TestTrieNode(unittest.TestCase):
 
     def test_node_word_status(self):
         node = TrieNode("ت")
-
         node.is_word = True
 
         self.assertTrue(node.is_word)
 
     def test_node_frequency(self):
         node = TrieNode("ب")
-
         node.frequency = 5
 
         self.assertEqual(node.frequency, 5)
@@ -55,17 +54,16 @@ class TestTrieInsert(unittest.TestCase):
 
     def test_insert_single_word(self):
         trie = Trie()
-        result = trie.insert("car")
 
-        self.assertTrue(result)
+        self.assertTrue(trie.insert("car"))
 
-        node_c = trie.root.children.search("c")
-        node_a = node_c.children.search("a")
-        node_r = node_a.children.search("r")
+        node = trie.root.children.search("c")
+        node = node.children.search("a")
+        node = node.children.search("r")
 
-        self.assertIsNotNone(node_r)
-        self.assertTrue(node_r.is_word)
-        self.assertEqual(node_r.frequency, 1)
+        self.assertIsNotNone(node)
+        self.assertTrue(node.is_word)
+        self.assertEqual(node.frequency, 1)
 
     def test_insert_multiple_words(self):
         trie = Trie()
@@ -74,12 +72,12 @@ class TestTrieInsert(unittest.TestCase):
         trie.insert("cat")
         trie.insert("can")
 
-        node_c = trie.root.children.search("c")
-        node_a = node_c.children.search("a")
+        node = trie.root.children.search("c")
+        node = node.children.search("a")
 
-        self.assertTrue(node_a.children.search("r").is_word)
-        self.assertTrue(node_a.children.search("t").is_word)
-        self.assertTrue(node_a.children.search("n").is_word)
+        self.assertTrue(node.children.search("r").is_word)
+        self.assertTrue(node.children.search("t").is_word)
+        self.assertTrue(node.children.search("n").is_word)
 
     def test_insert_duplicate_word(self):
         trie = Trie()
@@ -87,31 +85,31 @@ class TestTrieInsert(unittest.TestCase):
         trie.insert("book")
         trie.insert("book")
 
-        node = trie.root.children.search("b")
-        node = node.children.search("o")
-        node = node.children.search("o")
-        node = node.children.search("k")
+        self.assertTrue(trie.search("book"))
 
-        self.assertTrue(node.is_word)
-        self.assertEqual(node.frequency, 2)
+        result = trie.collect_words()
+
+        self.assertIn(("book", 2), result)
 
     def test_insert_custom_frequency(self):
         trie = Trie()
+
         trie.insert("hello", freq=5)
 
-        node = trie.root.children.search("h")
-        node = node.children.search("e")
-        node = node.children.search("l")
-        node = node.children.search("l")
-        node = node.children.search("o")
+        self.assertIn(("hello", 5), trie.collect_words())
 
-        self.assertEqual(node.frequency, 5)
+    def test_insert_repeated_custom_frequency(self):
+        trie = Trie()
+
+        trie.insert("hello", freq=2)
+        trie.insert("hello", freq=3)
+
+        self.assertIn(("hello", 5), trie.collect_words())
 
     def test_insert_empty_word(self):
         trie = Trie()
-        result = trie.insert("")
 
-        self.assertFalse(result)
+        self.assertFalse(trie.insert(""))
         self.assertTrue(trie.root.children.is_empty())
 
     def test_insert_non_string(self):
@@ -119,6 +117,36 @@ class TestTrieInsert(unittest.TestCase):
 
         with self.assertRaises(TypeError):
             trie.insert(123)
+
+    def test_insert_zero_frequency(self):
+        trie = Trie()
+
+        with self.assertRaises(ValueError):
+            trie.insert("book", freq=0)
+
+    def test_insert_negative_frequency(self):
+        trie = Trie()
+
+        with self.assertRaises(ValueError):
+            trie.insert("book", freq=-2)
+
+    def test_insert_float_frequency(self):
+        trie = Trie()
+
+        with self.assertRaises(TypeError):
+            trie.insert("book", freq=2.5)
+
+    def test_insert_string_frequency(self):
+        trie = Trie()
+
+        with self.assertRaises(TypeError):
+            trie.insert("book", freq="5")
+
+    def test_insert_boolean_frequency(self):
+        trie = Trie()
+
+        with self.assertRaises(TypeError):
+            trie.insert("book", freq=True)
 
 
 class TestTrieSearch(unittest.TestCase):
@@ -151,7 +179,8 @@ class TestTrieSearch(unittest.TestCase):
 
         with self.assertRaises(TypeError):
             trie.search(123)
-            
+
+
 class TestTrieStartsWith(unittest.TestCase):
 
     def test_valid_prefix(self):
@@ -182,7 +211,8 @@ class TestTrieStartsWith(unittest.TestCase):
         trie = Trie()
 
         with self.assertRaises(TypeError):
-            trie.starts_with(123)        
+            trie.starts_with(123)
+
 
 class TestTrieDelete(unittest.TestCase):
 
@@ -191,11 +221,13 @@ class TestTrieDelete(unittest.TestCase):
 
     def test_delete_existing_word(self):
         self.trie.insert("car")
+
         self.assertTrue(self.trie.delete("car"))
         self.assertFalse(self.trie.search("car"))
 
     def test_delete_non_existing_word(self):
         self.trie.insert("car")
+
         self.assertFalse(self.trie.delete("dog"))
 
     def test_delete_shared_path(self):
@@ -234,22 +266,30 @@ class TestTrieDelete(unittest.TestCase):
         self.assertFalse(self.trie.delete(""))
 
     def test_delete_frequency(self):
-     self.trie.insert("car", 5)
-     self.trie.insert("cart", 3)
+        self.trie.insert("car", 5)
+        self.trie.insert("cart", 3)
 
-     self.assertTrue(self.trie.delete("car"))
+        self.assertTrue(self.trie.delete("car"))
 
-     node_c = self.trie.root.children.search("c")
-     node_a = node_c.children.search("a")
-     node_r = node_a.children.search("r")
+        node = self.trie.root.children.search("c")
+        node = node.children.search("a")
+        node = node.children.search("r")
 
-     self.assertEqual(node_r.frequency, 0)
-     self.assertFalse(node_r.is_word)
-     self.assertTrue(self.trie.search("cart"))
-     
-     
-     
-     def test_count_words(self):
+        self.assertEqual(node.frequency, 0)
+        self.assertFalse(node.is_word)
+        self.assertTrue(self.trie.search("cart"))
+
+    def test_delete_non_string(self):
+        with self.assertRaises(TypeError):
+            self.trie.delete(123)
+
+
+class TestTrieCountAndCollect(unittest.TestCase):
+
+    def setUp(self):
+        self.trie = Trie()
+
+    def test_count_words(self):
         self.trie.insert("car")
         self.trie.insert("cat")
         self.trie.insert("dog")
@@ -284,14 +324,6 @@ class TestTrieDelete(unittest.TestCase):
     def test_collect_words_empty_trie(self):
         self.assertEqual(self.trie.collect_words(), [])
 
-    def test_frequency_after_repeated_insert(self):
-        self.trie.insert("hello", 2)
-        self.trie.insert("hello", 3)
-
-        result = self.trie.collect_words()
-
-        self.assertIn(("hello", 5), result)
-
     def test_count_after_delete(self):
         self.trie.insert("car")
         self.trie.insert("cat")
@@ -300,9 +332,15 @@ class TestTrieDelete(unittest.TestCase):
         self.trie.delete("car")
 
         self.assertEqual(self.trie.count_words(), 2)
-     
-     
-     
+
+    def test_node_count_after_delete(self):
+        self.trie.insert("car")
+        self.trie.insert("cat")
+
+        self.trie.delete("car")
+
+        self.assertEqual(self.trie.count_nodes(), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

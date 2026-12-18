@@ -1,3 +1,4 @@
+"""Update frequencies when a user selects a known suggestion."""
 
 from normalizer import normalize
 
@@ -11,10 +12,8 @@ class Learner:
             return False
 
         word = normalize(word)
-
-        if not self.trie.search(word):
+        if not word or not self.trie.search(word):
             return False
 
         self.trie.insert(word, freq=1)
-
         return True

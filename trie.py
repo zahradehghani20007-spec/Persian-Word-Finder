@@ -18,6 +18,12 @@ class Trie:
         if not isinstance(word, str):
             raise TypeError("Word must be a string")
 
+        if not isinstance(freq, int) or isinstance(freq, bool):
+            raise TypeError("Frequency must be an integer")
+
+        if freq <= 0:
+            raise ValueError("Frequency must be a positive integer")
+
         if word == "":
             return False
 
@@ -77,8 +83,7 @@ class Trie:
             current = child
 
         return True
-    
-    
+
     def delete(self, word):
         if not isinstance(word, str):
             raise TypeError("Word must be a string")
@@ -130,7 +135,7 @@ class Trie:
         traverse(self.root)
 
         return count
-    
+
     def count_nodes(self):
         count = 0
 
@@ -147,8 +152,7 @@ class Trie:
         traverse(self.root)
 
         return count
-    
-    
+
     def collect_words(self):
         result = []
 
@@ -166,4 +170,3 @@ class Trie:
         traverse(self.root, "")
 
         return result
-    

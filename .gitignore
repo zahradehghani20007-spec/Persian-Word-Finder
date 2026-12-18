@@ -5,3 +5,4 @@ venv/
 .idea/
 .vscode/
 data/learned_words.txt
+data/learned_words_before_run.bak
